@@ -79,6 +79,7 @@ import org.catrobat.paintroid.model.LayerModel
 import org.catrobat.paintroid.model.MainActivityModel
 import org.catrobat.paintroid.presenter.LayerPresenter
 import org.catrobat.paintroid.presenter.MainActivityPresenter
+import org.catrobat.paintroid.tools.GuideLines
 import org.catrobat.paintroid.tools.ToolPaint
 import org.catrobat.paintroid.tools.ToolReference
 import org.catrobat.paintroid.tools.ToolType
@@ -390,6 +391,18 @@ class MainActivity : AppCompatActivity(), MainView, CommandListener {
             R.id.pocketpaint_options_fullscreen_mode -> {
                 perspective.mainActivity = this
                 presenterMain.enterHideButtonsClicked()
+            }
+            R.id.pocketpaint_options_guide_horizontal -> {
+                GuideLines.horizontalY = layerModel.height / 2f
+                drawingSurface.refreshDrawingSurface()
+            }
+            R.id.pocketpaint_options_guide_vertical -> {
+                GuideLines.verticalX = layerModel.width / 2f
+                drawingSurface.refreshDrawingSurface()
+            }
+            R.id.pocketpaint_options_guide_clear -> {
+                GuideLines.clear()
+                drawingSurface.refreshDrawingSurface()
             }
             R.id.pocketpaint_options_rate_us -> presenterMain.rateUsClicked()
             R.id.pocketpaint_options_help -> presenterMain.showHelpClicked()
