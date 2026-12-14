@@ -30,10 +30,16 @@ import org.catrobat.paintroid.tools.ToolType
 import org.catrobat.paintroid.tools.Workspace
 import org.catrobat.paintroid.tools.options.ImportToolOptionsView
 import org.catrobat.paintroid.tools.options.ToolOptionsViewController
+import org.catrobat.paintroid.tools.GuideLines
+import java.lang.Math.toRadians
+import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.sin
 
 private const val BUNDLE_TOOL_DRAWING_BITMAP = "BUNDLE_TOOL_DRAWING_BITMAP"
+private const val GUIDE_TOUCH_MARGIN = 30f
 
 class ImportTool(
     importToolOptionsView: ImportToolOptionsView,
@@ -61,6 +67,66 @@ class ImportTool(
     }
 
     override fun toolPositionCoordinates(coordinate: PointF): PointF = coordinate
+
+    private var draggedGuide: GuideLines.Guide? = null
+    private var sideX = 0
+    private var sideY = 0
+
+    override fun handleDown(coordinate: PointF?): Boolean {
+        draggedGuide = null
+        if (coordinate != null && !boxContainsPoint(coordinate)) {
+            val margin = getInverselyProportionalSizeForZoom(GUIDE_TOUCH_MARGIN)
+            draggedGuide = GuideLines.guideNear(coordinate, margin)
+            if (draggedGuide != null) return true
+        }
+        // Lado de cada línea en el que está la imagen: no podrá cruzarla.
+        sideX = GuideLines.verticalX?.let { if (toolPosition.x < it) -1 else 1 } ?: 0
+        sideY = GuideLines.horizontalY?.let { if (toolPosition.y < it) -1 else 1 } ?: 0
+        return super.handleDown(coordinate)
+    }
+
+    override fun handleMove(coordinate: PointF?, shouldAnimate: Boolean): Boolean {
+        val guide = draggedGuide
+        if (guide != null && coordinate != null) {
+            GuideLines.move(guide, coordinate, workspace.width, workspace.height)
+            workspace.invalidate()
+            return true
+        }
+        return super.handleMove(coordinate, shouldAnimate)
+    }
+
+    override fun handleUp(coordinate: PointF?): Boolean {
+        if (draggedGuide != null) {
+            draggedGuide = null
+            return true
+        }
+        return super.handleUp(coordinate)
+    }
+
+    override fun adjustToGuides(isMove: Boolean): Boolean {
+        val radians = toRadians(boxRotation.toDouble())
+        val c = abs(cos(radians)).toFloat()
+        val s = abs(sin(radians)).toFloat()
+        val halfWidth = (boxWidth * c + boxHeight * s) / 2f
+        val halfHeight = (boxWidth * s + boxHeight * c) / 2f
+        var valid = true
+
+        GuideLines.verticalX?.let { guideX ->
+            if (sideX < 0 && toolPosition.x > guideX - halfWidth) {
+                if (isMove) toolPosition.x = guideX - halfWidth else valid = false
+            } else if (sideX > 0 && toolPosition.x < guideX + halfWidth) {
+                if (isMove) toolPosition.x = guideX + halfWidth else valid = false
+            }
+        }
+        GuideLines.horizontalY?.let { guideY ->
+            if (sideY < 0 && toolPosition.y > guideY - halfHeight) {
+                if (isMove) toolPosition.y = guideY - halfHeight else valid = false
+            } else if (sideY > 0 && toolPosition.y < guideY + halfHeight) {
+                if (isMove) toolPosition.y = guideY + halfHeight else valid = false
+            }
+        }
+        return valid
+    }
 
     init {
         this.importToolOptionsView = importToolOptionsView

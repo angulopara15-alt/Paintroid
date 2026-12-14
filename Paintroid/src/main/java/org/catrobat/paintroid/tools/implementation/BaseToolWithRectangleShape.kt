@@ -313,11 +313,22 @@ abstract class BaseToolWithRectangleShape(
             )
             movedDistance.set(movedDistance.x + abs(delta.x), movedDistance.y + abs(delta.y))
             previousEventCoordinate.set(coordinate.x, coordinate.y)
+            val oldX = toolPosition.x
+            val oldY = toolPosition.y
+            val oldWidth = boxWidth
+            val oldHeight = boxHeight
+            val oldRotation = boxRotation
             when (currentAction) {
                 FloatingBoxAction.MOVE -> move(delta.x, delta.y)
                 FloatingBoxAction.RESIZE -> resize(delta.x, delta.y)
                 FloatingBoxAction.ROTATE -> rotate(delta.x, delta.y)
                 else -> Unit
+            }
+            if (!adjustToGuides(currentAction == FloatingBoxAction.MOVE)) {
+                toolPosition.set(oldX, oldY)
+                boxWidth = oldWidth
+                boxHeight = oldHeight
+                boxRotation = oldRotation
             }
         }
         return true
@@ -335,6 +346,13 @@ abstract class BaseToolWithRectangleShape(
         }
         return true
     }
+
+    /**
+     * Permite a las herramientas limitar la caja (p. ej. líneas guía). Al mover puede corregir la
+     * posición y devolver true; al redimensionar/rotar devuelve false si la caja queda inválida
+     * (se restaura el estado anterior).
+     */
+    protected open fun adjustToGuides(isMove: Boolean): Boolean = true
 
     @VisibleForTesting(otherwise = VisibleForTesting.PROTECTED)
     fun boxContainsPoint(coordinate: PointF): Boolean {
