@@ -250,4 +250,7 @@
 
     <string name="zoom_window_description">Used to display a zoomed in part of the drawing surface</string>
 
+    <string name="menu_guide_horizontal">Horizontal guide line</string>
+    <string name="menu_guide_vertical">Vertical guide line</string>
+    <string name="menu_guide_clear">Remove guide lines</string>
 </resources>
