@@ -202,4 +202,7 @@
     <string name="dialog_scale_title">La imagen es demasiado grande para cargar</string>
     <string name="dialog_scale_message">La imagen es demasiado grande para cargarla. Toca Aceptar para reducir la imagen automáticamente.</string>
     <string name="zoom_window_description">Muestra una parte ampliada de la superficie de dibujo</string>
+    <string name="menu_guide_horizontal">Línea guía horizontal</string>
+    <string name="menu_guide_vertical">Línea guía vertical</string>
+    <string name="menu_guide_clear">Quitar líneas guía</string>
 </resources>
