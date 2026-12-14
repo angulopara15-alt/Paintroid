@@ -47,6 +47,7 @@ import org.catrobat.paintroid.listener.DrawingSurfaceListener.DrawingSurfaceList
 import org.catrobat.paintroid.model.LayerModel
 import org.catrobat.paintroid.tools.Tool
 import org.catrobat.paintroid.tools.ToolReference
+import org.catrobat.paintroid.tools.GuideLines
 import org.catrobat.paintroid.tools.ToolType
 import org.catrobat.paintroid.tools.options.ToolOptionsViewController
 import org.catrobat.paintroid.ui.zoomwindow.ZoomWindowController
@@ -57,6 +58,10 @@ open class DrawingSurface : SurfaceView, SurfaceHolder.Callback {
     private val canvasRect = Rect()
     private val framePaint = Paint()
     private val checkeredPattern = Paint()
+    private val guidePaint = Paint().apply {
+        color = Color.MAGENTA
+        style = Paint.Style.STROKE
+    }
     private var surfaceDirty = false
     private var surfaceReady = false
     private var bgColor = 0
@@ -148,6 +153,9 @@ open class DrawingSurface : SurfaceView, SurfaceHolder.Callback {
                 prepareCanvas(surfaceViewCanvas)
                 drawBackground(surfaceViewCanvas)
                 val currentBitmap = drawLayers(surfaceViewCanvas)
+                if (toolReference.tool?.toolType != ToolType.ERASER) {
+                    drawGuideLines(surfaceViewCanvas)
+                }
                 handleZoomCompatibility(currentBitmap)
             }
         }
@@ -169,6 +177,16 @@ open class DrawingSurface : SurfaceView, SurfaceHolder.Callback {
         }
         surfaceViewCanvas.drawRect(canvasRect, checkeredPattern)
         surfaceViewCanvas.drawRect(canvasRect, framePaint)
+    }
+
+    // Solo se dibuja en el canvas de pantalla, nunca en los bitmaps de las capas (no se exporta).
+    private fun drawGuideLines(surfaceViewCanvas: Canvas) {
+        val h = GuideLines.horizontalY
+        val v = GuideLines.verticalX
+        if (h == null && v == null) return
+        guidePaint.strokeWidth = 2f / perspective.scale
+        h?.let { surfaceViewCanvas.drawLine(0f, it, layerModel.width.toFloat(), it, guidePaint) }
+        v?.let { surfaceViewCanvas.drawLine(it, 0f, it, layerModel.height.toFloat(), guidePaint) }
     }
 
     private fun drawLayers(surfaceViewCanvas: Canvas): Bitmap? {
